@@ -498,6 +498,8 @@ export interface DefineToolOptions<S extends ParameterSchemaSpec, O extends Valu
   }
   /** Optional positive cooperative timeout budget in milliseconds. */
   readonly timeoutMs?: number
+  /** Require provider-side JSON Schema constrained sampling for this tool. */
+  readonly strict?: boolean
   /**
    * Pure classifier for sibling overlap.
    * @param args - typed validated arguments.
@@ -570,6 +572,7 @@ export function defineTool<const S extends ParameterSchemaSpec, const O extends 
     name: options.name,
     description: options.description,
     parameters: parameters as unknown as Record<string, unknown>,
+    ...options.strict === undefined ? {} : { strict: options.strict },
     output: {
       schema: outputSchema,
       render(args: unknown, value: JsonValue): ContentBlock[] {

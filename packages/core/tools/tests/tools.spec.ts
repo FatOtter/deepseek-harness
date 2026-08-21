@@ -83,6 +83,23 @@ describe('ToolRuntime', () => {
     expect('timeoutMs' in (schema as object)).toBe(false)
   })
 
+  it('schemas() preserves an explicit strict choice for the model adapter', async () => {
+    const ctx = await setup()
+    ctx.tools.register(defineContentToolFixture({
+      name: 'strict-tool', description: 'requires strict arguments', parameters: {}, strict: true,
+      async execute() { return [{ type: 'text' as const, text: 'ok' }] },
+    }))
+    ctx.tools.register({ ...echoTool, name: 'explicitly-non-strict', strict: false })
+    ctx.tools.register({ ...echoTool, name: 'strict-omitted' })
+
+    expect(ctx.tools.schemas().map(schema => [schema.name, schema.strict])).toEqual([
+      ['strict-tool', true],
+      ['explicitly-non-strict', false],
+      ['strict-omitted', undefined],
+    ])
+    expect('strict' in ctx.tools.schemas()[2]!).toBe(false)
+  })
+
   it('executes a tool and returns its content', async () => {
     const ctx = await setup()
     ctx.tools.register(echoTool)

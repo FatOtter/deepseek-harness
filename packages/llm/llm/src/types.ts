@@ -335,6 +335,8 @@ export interface ToolSchema {
   description: string
   /** JSON Schema object for the arguments. */
   parameters: Record<string, unknown>
+  /** Require provider-side JSON Schema constrained sampling for this tool. */
+  strict?: boolean
 }
 
 /** A single model request, fully assembled. */

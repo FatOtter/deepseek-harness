@@ -70,6 +70,7 @@ DeepSeek 请求身份独立于应用归因。凭据解析成功后，每个提�
 - 适配器持有的 `off` 推理强度映射为 `thinking: {type: 'disabled'}`，绝不会以 `reasoning_effort: 'off'` 通过协议发送。
 - 第一个思考模式分片携带 `reasoning_content: ""`，系统会处理它（不会产生多余 reasoning 块）。
 - **推理回传规则**：对携带工具调用的 assistant 轮次，会将 `reasoning_content` 序列化回历史（思考模式 API 必需）；对不含工具调用的轮次，它会被丢弃（不会使用，可节省 token）。
+- 设置了 `ToolSchema.strict` 的工具会将同一布尔值作为 `function.strict` 发出；DeepSeek strict 模式要求兼容 strict 的 schema，以及 `https://api.deepseek.com/beta` 之类的 `baseURL`。适配器既不会重写端点，也不会更改 schema。
 - Cache 计量：`cacheReadTokens` ← `prompt_cache_hit_tokens` / `prompt_tokens_details.cached_tokens`；DeepSeek 不报告 cache-write 指标。
 
 ## 错误
@@ -110,5 +111,6 @@ loop 保留的响应块会追加到下一个请求，并保留其较早可复用
 
 - **settings 的 `models` 列表会整体替换组合列表**：settings 层按字段合并，而数组是单个字段；按条目合并 catalog 需要带键的形状。
 - **未映射 `tool_choice`**：它不属于核心词汇（MVP 取舍，与 pi-ai twin 共享）。
+- **strict schema 兼容性由工具负责**：适配器会转发 `ToolSchema.strict`，但不会投影不受支持的 JSON Schema 关键字，也不会校验 DeepSeek strict 子集；工具作者与部署必须保持 schema 和端点兼容。
 - **请求使用原始 `fetch`，而非 `@cordisjs/plugin-http`**：没有共享 proxy／拦截配置；采用暂缓到第二个适配器需要该功能时（`TODO(http)`）。
 - **序列化会将 user 与工具结果内容展平为文本块**：会跳过插件添加的块类型，空工具输出会以字面 `(no output)` 通过协议发送。

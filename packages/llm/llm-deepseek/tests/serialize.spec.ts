@@ -188,13 +188,15 @@ describe('serializeRequest', () => {
     const wire = serializeRequest(request({
       messages: history,
       tools: [
-        { name: 'a', description: 'A', parameters: { type: 'object', properties: {} } },
-        { name: 'b', description: 'B', parameters: { type: 'object', properties: { x: { type: 'string' } } } },
+        { name: 'a', description: 'A', parameters: { type: 'object', properties: {} }, strict: true },
+        { name: 'b', description: 'B', parameters: { type: 'object', properties: { x: { type: 'string' } } }, strict: false },
+        { name: 'c', description: 'C', parameters: { type: 'object', properties: {} } },
       ],
     }))
     expect(wire.tools).toEqual([
-      { type: 'function', function: { name: 'a', description: 'A', parameters: { type: 'object', properties: {} } } },
-      { type: 'function', function: { name: 'b', description: 'B', parameters: { type: 'object', properties: { x: { type: 'string' } } } } },
+      { type: 'function', function: { name: 'a', description: 'A', parameters: { type: 'object', properties: {} }, strict: true } },
+      { type: 'function', function: { name: 'b', description: 'B', parameters: { type: 'object', properties: { x: { type: 'string' } } }, strict: false } },
+      { type: 'function', function: { name: 'c', description: 'C', parameters: { type: 'object', properties: {} } } },
     ])
   })
 
