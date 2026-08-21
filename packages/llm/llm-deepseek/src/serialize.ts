@@ -164,6 +164,7 @@ export function serializeRequest(
       name: tool.name,
       description: tool.description,
       parameters: tool.parameters,
+      ...tool.strict === undefined ? {} : { strict: tool.strict },
     },
   }))
   // A short title budget must produce visible text; conversation and

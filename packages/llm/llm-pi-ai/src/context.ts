@@ -71,6 +71,13 @@ function toolsOf(options: GenerateOptions): PiTool[] | undefined {
     // ToolSchema.parameters is a JSON Schema object; pi-ai's TSchema
     // (TypeBox) is structurally JSON Schema, so it assigns directly.
     parameters: tool.parameters,
+    ...tool.strict === undefined
+      ? {}
+      : {
+        constrainedSampling: tool.strict
+          ? { type: 'json_schema' as const, strict: 'require' as const }
+          : false,
+      },
   }))
 }
 

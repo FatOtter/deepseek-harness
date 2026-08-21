@@ -70,6 +70,7 @@ DeepSeek request identity is separate from app attribution. After credential res
 - The adapter-owned `off` effort maps to `thinking: {type: 'disabled'}` and never crosses the wire as `reasoning_effort: 'off'`.
 - The first thinking-mode chunk carries `reasoning_content: ""` — handled (no spurious reasoning block).
 - **Reasoning passback rule**: on assistant turns that carried tool calls, `reasoning_content` is serialized back in history (required by the API in thinking mode); on tool-call-free turns it is dropped (ignored anyway — saves tokens).
+- A tool with `ToolSchema.strict` set emits the same boolean as `function.strict`; DeepSeek strict mode requires a strict-compatible schema and a `baseURL` such as `https://api.deepseek.com/beta`. The adapter neither rewrites the endpoint nor changes the schema.
 - Cache accounting: `cacheReadTokens` ← `prompt_cache_hit_tokens` / `prompt_tokens_details.cached_tokens`; DeepSeek reports no cache-write metric.
 
 ## Errors
@@ -110,5 +111,6 @@ Loop-retained response blocks append to the next request and preserve its earlie
 
 - **A settings `models` list replaces the composition list wholesale** — settings-layer merging is per-field, and arrays are one field; per-entry catalog merging would need a keyed shape.
 - **`tool_choice` is not mapped** — not part of the core vocabulary (MVP cut, shared with the pi-ai twin).
+- **Strict schema compatibility is tool-owned** — the adapter forwards `ToolSchema.strict` but does not project unsupported JSON Schema keywords or validate DeepSeek's strict subset; the tool author and deployment must keep the schema and endpoint compatible.
 - **Requests use raw `fetch`, not `@cordisjs/plugin-http`** — no shared proxy/interception configuration; adoption is deferred until a second adapter wants it (`TODO(http)`).
 - **Serialization flattens user and tool-result content to text blocks** — plugin-added block types are skipped, and empty tool output crosses the wire as the literal `(no output)`.

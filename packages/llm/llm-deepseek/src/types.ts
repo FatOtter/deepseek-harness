@@ -86,6 +86,8 @@ export interface WireTool {
     name: string
     description: string
     parameters: Record<string, unknown>
+    /** Strict argument validation; DeepSeek requires a `/beta` base URL. */
+    strict?: boolean
   }
 }
 
